@@ -37,20 +37,21 @@ export async function loadFootballAtlas(url) {
   const image=new Image();
   image.src=new URL(data.image,response.url).href;
   await image.decode();
-  if(image.width!==data.width*5 || image.height!==data.height*16)
+  if(image.width!==data.width*5 || image.height!==data.height*16 || data.feet?.length!==80)
     throw new Error('Dimensões inesperadas do atlas de futebol');
   return {...data,image};
 }
 
-export function footballFrame(atlas,side,facing,elapsed,moving) {
+export function footballFrame(atlas,side,facing,elapsed,moving,stepMs=500) {
   const directionIndex={N:7,NE:0,E:1,SE:2,S:3,SW:4,W:5,NW:6}[facing]??3;
-  const frame=moving ? 1+Math.floor(Math.max(0,elapsed)/88)%4 : 0;
+  const frame=moving ? 1+Math.floor(Math.max(0,elapsed)/(stepMs/4))%4 : 0;
   return {x:frame*atlas.width,y:(atlas.sideRow[side]*8+directionIndex)*atlas.height};
 }
 
-export function paintFootballAvatar(ctx,atlas,side,facing,elapsed,x,y,moving) {
-  const source=footballFrame(atlas,side,facing,elapsed,moving);
+export function paintFootballAvatar(ctx,atlas,side,facing,elapsed,x,y,moving,stepMs) {
+  const source=footballFrame(atlas,side,facing,elapsed,moving,stepMs);
   const {width,height,origin}=atlas;
   ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(atlas.image,source.x,source.y,width,height,Math.round(x)-origin[0],Math.round(y)-origin[1],width,height);
+  const foot=atlas.feet?.[(source.y/height)*5+source.x/width]??origin[1];
+  ctx.drawImage(atlas.image,source.x,source.y,width,height,Math.round(x)-origin[0],Math.round(y)-foot,width,height);
 }

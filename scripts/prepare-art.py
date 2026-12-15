@@ -133,11 +133,14 @@ def outfit(di,pose,phase,side):
     return ImageOps.mirror(base) if mirrored else base
 
 atlas=Image.new('RGBA',(400,96*16))
+feet=[]
 for row,side in enumerate(('red','blue')):
     for di in range(8):
         for col in range(5):
             im=outfit(di,'std' if col==0 else 'wlk',max(col-1,0),side)
+            # The last opaque shoe pixel varies by frame. Store its y anchor.
+            feet.append(im.getchannel('A').point(lambda alpha:255 if alpha>=96 else 0).getbbox()[3]-1)
             atlas.alpha_composite(im,(col*80,(row*8+di)*96))
 atlas.save(out/'players.png',optimize=True)
-write('players.json',{'image':'players.png','width':80,'height':96,'origin':[40,83],'sideRow':{'red':0,'blue':1}})
+write('players.json',{'image':'players.png','width':80,'height':96,'origin':[40,83],'sideRow':{'red':0,'blue':1},'feet':feet})
 print(f'{len(tiles)} peças de piso, {sum(map(len,items.values()))} camadas, 80 poses')

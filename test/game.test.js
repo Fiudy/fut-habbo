@@ -88,8 +88,8 @@ test('bench retouch while the ball leaves a shared destination',()=>{
   Object.assign(g.ball,{x:8,y:8});
   g.target('a',8,8,0);
   g.tick(0);
-  g.launch(0,1,4,180);
-  g.tick(180);
+  g.launch(0,1,4,MOVEMENT_MS-40);
+  g.tick(MOVEMENT_MS-40);
   g.tick(MOVEMENT_MS);
   assert.deepEqual([g.ball.roll.dx,g.ball.roll.dy,g.ball.roll.total],[1,0,5]);
 });

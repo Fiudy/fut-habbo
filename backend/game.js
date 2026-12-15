@@ -1,4 +1,4 @@
-export const WIDTH = 23, HEIGHT = 17, MOVEMENT_MS = 220;
+export const WIDTH = 23, HEIGHT = 17, MOVEMENT_MS = 500;
 export const GOAL_MIN = Math.floor(HEIGHT / 2) - 2, GOAL_MAX = GOAL_MIN + 4;
 const SIDE = ['red', 'blue'];
 const STEPS = [[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[-1,-1],[1,-1]];

@@ -1,20 +1,26 @@
 import {loadEquipment,paintFootball,goalLayers,paintSideline} from './equipment.js';
 import {loadPitch} from './pitch.js';
 import {currentPos} from './motion.js';
-import {createFloor} from './floor.js';
+import {createFloor,cameraSize} from './floor.js';
 import {direction,loadAvatar,paintAvatar,loadFootballAtlas,paintFootballAvatar} from './avatar.js';
 const canvas=document.querySelector('#field');
 const view=canvas.parentElement;
 const zoom=document.querySelector('#zoom');
-function centerView(){
-  view.scrollLeft=(view.scrollWidth-view.clientWidth)/2;
-  view.scrollTop=(view.scrollHeight-view.clientHeight)/2;
+function setCamera(){
+  const full=zoom.value==='full';
+  view.classList.toggle('full',full);
+  const height=Math.floor(window.innerHeight*.74);
+  const size=cameraSize(canvas.width,canvas.height,view.clientWidth,height,window.devicePixelRatio||1,zoom.value);
+  canvas.style.width=size.width+'px';
+  canvas.style.height=size.height+'px';
+  requestAnimationFrame(()=>{
+    view.scrollLeft=(view.scrollWidth-view.clientWidth)/2;
+    view.scrollTop=(view.scrollHeight-view.clientHeight)/2;
+  });
 }
-zoom.addEventListener('change',()=>{
-  view.classList.toggle('full',zoom.value==='full');
-  centerView();
-});
-requestAnimationFrame(centerView);
+zoom.addEventListener('change',setCamera);
+window.addEventListener('resize',setCamera);
+requestAnimationFrame(setCamera);
 let ctx=canvas.getContext('2d');
 ctx.imageSmoothingEnabled=false;
 const status=document.querySelector('#connection');
@@ -215,8 +221,8 @@ function drawNet(edge,goal,direction){
 function drawPlayer(p,at){
   const pos=currentPos(p,at),[px,py]=project(...pos),x=Math.round(px),y=Math.round(py);
   if(footballAtlas){
-    ctx.beginPath();ctx.ellipse(x,y,15,5,0,0,Math.PI*2);ctx.fillStyle='#10211672';ctx.fill();
-    paintFootballAvatar(ctx,footballAtlas,p.side,direction(p.dx,p.dy),at-(p.walkAt??0),x,y,Boolean(p.move));
+    ctx.beginPath();ctx.ellipse(x,y,13,5,0,0,Math.PI*2);ctx.fillStyle='#10211672';ctx.fill();
+    paintFootballAvatar(ctx,footballAtlas,p.side,direction(p.dx,p.dy),at-(p.walkAt??0),x,y,Boolean(p.move),p.move?.duration);
     if(p.id===ownId) poly([[x-4,y-93],[x+4,y-93],[x,y-88]],'#f9e5a3');
     return;
   }

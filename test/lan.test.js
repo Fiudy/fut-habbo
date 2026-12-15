@@ -12,7 +12,7 @@ function connect(url,options={}) {
 }
 
 async function until(predicate) {
-  for(let i=0;i<100;i++){
+  for(let i=0;i<170;i++){
     const value=predicate();if(value)return value;
     await new Promise(r=>setTimeout(r,30));
   }
@@ -58,7 +58,7 @@ test('cross-site browser Origin is refused',async t=>{
   assert.match(e.message,/403/);
 });
 
-test('a real WebSocket match can score and restart for both clients', {timeout:15000}, async t=>{
+test('a real WebSocket match can score and restart for both clients', {timeout:23000}, async t=>{
   let url=process.env.FUT_TEST_WS;
   if(!url){
     const game=createGameServer();

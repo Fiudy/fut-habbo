@@ -24,6 +24,6 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .field-view{overflow:auto;max-height:76svh;overscroll-behavior:contain}
 .field-view canvas{width:1456px;max-width:none;margin-inline:auto}
 .field-view.full{max-height:none}
-.field-view.full canvas{width:100%;max-width:1456px}
+.field-view.full canvas{margin-inline:auto}
 #controls label{display:inline-flex;align-items:center;gap:.5rem;margin-top:.75rem}
 #zoom{font:inherit;padding:.25rem}
