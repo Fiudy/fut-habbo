@@ -12,6 +12,7 @@ Projeto independente de futebol isométrico em navegador. A primeira etapa é es
 
 - [Rodada 03: ensaio na quadra do Habblet](docs/pesquisa/habblet-ensaio-na-quadra.md)
 - [Rodada 04: replay do Habblet, com tempos e trajetórias](docs/pesquisa/habblet-replay-demonstracao.md)
+- [Rodada 05: chute de costas, lateral e quina](docs/pesquisa/recuo-colisao-e-quina.md)
 
 ## Como registrar novas descobertas
 
