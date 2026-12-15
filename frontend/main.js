@@ -1,12 +1,30 @@
+import {loadPitch} from './pitch.js';
+import {currentPos} from './motion.js';
+import {createFloor} from './floor.js';
+import {direction,loadAvatar,paintAvatar} from './avatar.js';
 const canvas=document.querySelector('#field');
+const view=canvas.parentElement;
+const zoom=document.querySelector('#zoom');
+function centerView(){
+  view.scrollLeft=(view.scrollWidth-view.clientWidth)/2;
+  view.scrollTop=(view.scrollHeight-view.clientHeight)/2;
+}
+zoom.addEventListener('change',()=>{
+  view.classList.toggle('full',zoom.value==='full');
+  centerView();
+});
+centerView();
 const ctx=canvas.getContext('2d');
 const status=document.querySelector('#connection');
 const notice=document.querySelector('#notice');
 const retry=document.querySelector('#rejoin');
 const red=document.querySelector('#red-score'),blue=document.querySelector('#blue-score');
-const halfW=16,halfH=8,originX=57,originY=221;
+const {project,cell,tile}=createFloor(26,190,14);
+let pitch;
+if(canvas.dataset.pitch) loadPitch(canvas.dataset.pitch,project,canvas).then(value=>{pitch=value}).catch(console.error);
+let atlas;
+if (canvas.dataset.atlas) loadAvatar(canvas.dataset.atlas).then(value=>{atlas=value;}).catch(console.error);
 let socket,ownId,state,receivedAt=0,hover,pin,full=false,retryTimer=0;
-const project=(x,y)=>[originX+(x+y)*halfW,originY+(y-x)*halfH];
 const onField=(x,y)=>x>=0&&y>=0&&x<(state?.width??23)&&y<(state?.height??17);
 const same=(p,x,y)=>p?.x===x&&p?.y===y;
 
@@ -49,9 +67,7 @@ retry.onclick=connect;
 
 function pointOnCanvas(e) {
   const box=canvas.getBoundingClientRect();
-  const sx=(e.clientX-box.left)*canvas.width/box.width-originX;
-  const sy=(e.clientY-box.top)*canvas.height/box.height-originY;
-  return {x:Math.round((sx/halfW-sy/halfH)/2),y:Math.round((sx/halfW+sy/halfH)/2)};
+  return cell((e.clientX-box.left)*canvas.width/box.width,(e.clientY-box.top)*canvas.height/box.height);
 }
 function aim(p) {
   if(!onField(p.x,p.y)||state?.phase!=='playing'||socket?.readyState!==WebSocket.OPEN)return;
@@ -86,76 +102,87 @@ function line(points,color){
   ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
   ctx.strokeStyle=color;ctx.stroke();
 }
-function tile(x,y){
-  const [a,b]=project(x,y);
-  return [[a,b-halfH],[a+halfW,b],[a,b+halfH],[a-halfW,b]];
-}
 function box(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h);}
 function projectedRect(x1,y1,x2,y2){return [[x1,y1],[x2,y1],[x2,y2],[x1,y2]].map(([x,y])=>project(x,y));}
-function currentPos(entity,at){
-  const m=entity.move;
-  const t=m?Math.min(1,Math.max(0,(at-m.start)/m.duration)):0;
-  return [entity.x+(m?m.x-entity.x:0)*t,entity.y+(m?m.y-entity.y:0)*t];
-}
-
 function field(w,h,goal) {
-  ctx.fillStyle='#182920';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#080a07';ctx.fillRect(0,0,canvas.width,canvas.height);
   const slab=projectedRect(-.5,-.5,w-.5,h-.5);
   poly(slab.map(([x,y])=>[x,y+9]),'#0c1812');
   poly(slab,'#326344','#63856a');
+  if(pitch && w===23 && h===17){
+    ctx.drawImage(pitch,0,0);
+    for(let x=0;x<w;x++)for(let y=0;y<h;y++)poly(tile(x,y),null,'#294d2490');
+  } else drawTrainingFloor(w,h,goal,slab);
+  if(pin&&onField(pin.x,pin.y))poly(tile(pin.x,pin.y),'#fffbc638','#ffe2a1');
+  if(hover&&onField(hover.x,hover.y))poly(tile(hover.x,hover.y),'#fff8dd33','#fff8dd');
+}
+
+function drawTrainingFloor(w,h,goal,slab){
   for(let x=0;x<w;x++)for(let y=0;y<h;y++){
-    const fill= Math.floor(x/3)%2 ? '#39744e':'#3e7c54';
-    poly(tile(x,y),fill,'#447859');
+    const fill= (Math.floor(x/3)+Math.floor(y/3))%2 ? '#598637':'#608d3b';
+    poly(tile(x,y),fill,'#3c642d');
+    const [cx,cy]=project(x,y);
+    const offset=(7*x+3*y)%9-4;
+    box(cx+offset,cy-2,1,1,'#698d44');
+    box(cx-offset,cy+2,1,1,'#508135');
   }
   const stripe='#d3e6bb';
+  for(let i=2.5;i<w-.5;i+=3)line([project(i,-.5),project(i,h-.5)],'#304c24');
+  for(let j=2.5;j<h-.5;j+=3)line([project(-.5,j),project(w-.5,j)],'#304c24');
   poly(slab,null,stripe);
   line([project((w-1)/2,-.5),project((w-1)/2,h-.5)],stripe);
   let ring=[];
-  for(let a=0;a<=32;a++){const rad=a/32*Math.PI*2;ring.push(project((w-1)/2+Math.cos(rad)*2.5,(h-1)/2+Math.sin(rad)*2.5));}
+  for(let a=0;a<=32;a++){const rad=a/32*Math.PI*2;ring.push(project((w-1)/2+Math.cos(rad)*1.45,(h-1)/2+Math.sin(rad)*1.45));}
   line(ring,stripe);
   for(const side of [-1,1]){
     const edge=side<0?-.5:w-.5;
     poly(projectedRect(edge,goal[0]-2,edge-side*3,goal[1]+2),null,stripe);
   }
-  if(pin&&onField(pin.x,pin.y))poly(tile(pin.x,pin.y),'#fffbc638','#ffe2a1');
-  if(hover&&onField(hover.x,hover.y))poly(tile(hover.x,hover.y),null,'#fff8dd');
+  for(const x of [-.5,w-.5])for(const y of [-.5,h-.5]){
+    const arc=[];
+    for(let i=0;i<=8;i++){
+      const angle=i*Math.PI/16;
+      arc.push(project(x+Math.cos(angle)*(x<0?1:-1),y+Math.sin(angle)*(y<0?1:-1)));
+    }
+    line(arc,stripe);
+  }
+  for(const x of [2,w-3,(w-1)/2]){
+    const [px,py]=project(x,(h-1)/2);
+    poly([[px,py-1],[px+3,py],[px,py+1],[px-3,py]],stripe);
+  }
+
 }
 function drawNet(edge,goal,direction){
-  const far=edge+direction*1.15, start=goal[0]-.5,end=goal[1]+.5,height=23;
+  const far=edge+direction*1.15, start=goal[0]-.5,end=goal[1]+.5,height=42;
   const frontA=project(edge,start),frontB=project(edge,end);
   const backA=project(far,start),backB=project(far,end);
   const rise=([x,y])=>[x,y-height];
   poly([frontA,backA,backB,frontB],'#cceddb22');
   poly([rise(frontA),rise(backA),rise(backB),rise(frontB)],'#cfefdb39','#a7c2b4');
-  for(let j=start;j<=end;j+=.5){const v=project(far,j);line([v,rise(v)],'#a6c4af8c');}
-  for(let dh=0;dh<=height;dh+=5){line([[backA[0],backA[1]-dh],[backB[0],backB[1]-dh]],'#a6c4af8c');}
-  return [[frontA,rise(frontA)],[rise(frontA),rise(frontB)],[rise(frontB),frontB]];
+  for(let j=start;j<=end;j+=.25){const v=project(far,j);line([v,rise(v)],'#a6c4af8c');}
+  for(let dh=0;dh<=height;dh+=3){line([[backA[0],backA[1]-dh],[backB[0],backB[1]-dh]],'#a6c4af8c');}
+  const bars=[[frontA,rise(frontA),frontA[1]],[frontB,rise(frontB),frontB[1]]];
+  for(let j=start;j<end;j+=.25){
+    const base=project(edge,j+.125);
+    bars.push([rise(project(edge,j)),rise(project(edge,j+.25)),base[1]]);
+  }
+  for(const j of [start,end]){
+    const front=project(edge,j),back=project(far,j);
+    bars.push([rise(front),rise(back),(front[1]+back[1])/2],[back,rise(back),back[1]]);
+  }
+  return bars;
 }
 
 function drawPlayer(p,at){
   const pos=currentPos(p,at),[px,py]=project(...pos),x=Math.round(px),y=Math.round(py);
-  const isRed=p.side==='red',back=p.dy-p.dx<0,left=p.dx+p.dy<0;
-  const jersey=isRed?'#f47363':'#63b6f8',trim=isRed?'#9f392e':'#285b9c';
-  const skin=isRed?'#eab486':'#ad7450',shade=isRed?'#b47755':'#7e4c39';
-  const hair=isRed?'#352827':'#251e26';
-  const walk=p.move?[0,2,3,0,-2,-3][Math.floor((at-p.move.start)/42+60)%6]:0;
-  const gait=Number.isFinite(walk)?walk:0;
-  ctx.beginPath();ctx.ellipse(x,y,8,3,0,0,Math.PI*2);ctx.fillStyle='#10211672';ctx.fill();
-  if(p.id===ownId){
-    poly([[x,y-6],[x+10,y],[x,y+6],[x-10,y]],null,'#ffe39d');
-    poly([[x-3,y-39],[x+3,y-39],[x,y-35]],'#ffe39d');
+  if(atlas){
+    const kicking=p.kickAt!=null && at-p.kickAt<atlas.kickMs;
+    const pose=kicking?'kick':p.move?'walk':'idle';
+    paintAvatar(ctx,atlas,pose,direction(p.dx,p.dy),at-(kicking?p.kickAt:p.walkAt??0),x,y,atlas.appearances[p.side]);
+    return;
   }
-  box(x-5,y-10+gait,4,8,'#192536');box(x+1,y-10-gait,4,8,'#192536');
-  box(x-6,y-3+gait,5,3,'#f2ead9');box(x+1,y-3-gait,5,3,'#f2ead9');
-  box(x-8,y-20-gait,4,9,shade);box(x+4,y-20+gait,4,9,skin);
-  box(x-6,y-22,12,12,'#182428');box(x-5,y-21,10,10,jersey);
-  box(left?x-5:x+2,y-20,3,9,trim);
-  if(isRed)box(left?x+4:x-8,y-18+(left?gait:-gait),3,2,'#ffe4b4');
-  if(!isRed)box(x-3,y-16,5,2,'#e8f6ff');
-  box(x-6,y-34,12,13,hair);box(x-7,y-31,14,7,hair);
-  if(!back){box(x-5,y-29,10,7,skin);box(left?x-4:x-1,y-27,5,1,'#332b30');box(x-3,y-23,6,2,shade);}
-  else box(x-4,y-24,8,3,shade);
-  if(!isRed)box(left?x+5:x-7,y-31,3,8,hair);
+  poly(tile(...pos).map(([a,b])=>[x+(a-px)*.5,y+(b-py)*.5]),
+    p.side==='red'?'#ed806d':'#74b6ef',p.id===ownId?'#fff2be':'#233641');
 }
 function drawBall(b,at){
   const [sx,sy]=project(...currentPos(b,at)),x=Math.round(sx),y=Math.round(sy);
@@ -170,9 +197,8 @@ function render(now){
   let entities=[];
   for(const [x,dir] of [[-.5,-1],[w-.5,1]]){
     const bars=drawNet(x,g,dir);
-    for(const bar of bars){
-      const y=Math.max(...bar.map(p=>p[1]));
-      entities.push({y,draw:()=>line(bar,'#dae9da')});
+    for(const [from,to,y] of bars){
+      entities.push({y,draw:()=>line([from,to],'#dae9da')});
     }
   }
   if(state){

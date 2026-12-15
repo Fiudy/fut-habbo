@@ -10,7 +10,7 @@ export function createGameServer({ serveStatic = false } = {}) {
   const game = new Game();
   const files = new Map();
   if (serveStatic) for (const [route,name,type] of [
-    ['/','index.html','text/html'], ['/style.css','style.css','text/css'], ['/main.js','main.js','text/javascript']
+    ['/','index.html','text/html'], ['/style.css','style.css','text/css'], ...['main.js','floor.js','avatar.js','motion.js','pitch.js'].map(name=>['/'+name,name,'text/javascript'])
   ]) files.set(route,{ data:readFileSync(new URL('../frontend/'+name,import.meta.url)),type });
   const server=createServer((req,res)=>{
     const pathname=req.url?.split('?')[0];
@@ -58,7 +58,7 @@ export function createGameServer({ serveStatic = false } = {}) {
       const now=performance.now();
       if(now-windowStart>=1000){ windowStart=now;messages=0; }
       if(++messages>25) return;
-      try { const m=JSON.parse(data.toString()); if(m?.type==='walk') game.target(id,m.x,m.y); }
+      try { const m=JSON.parse(data.toString()); if(m?.type==='walk') game.target(id,m.x,m.y,now); }
       catch { /* Ignore malformed input. */ }
     });
     ws.on('close',()=>{ game.leave(id);broadcast(); });

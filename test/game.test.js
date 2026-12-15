@@ -70,3 +70,26 @@ test('same destination goes to one player and retarget preserves the live step',
   assert.deepEqual([a.x, a.y], [4, 3]);
   assert.deepEqual([a.move.x, a.move.y], [4, 4]);
 });
+
+for(const [label,target,steps] of [['adjacent',[8,7],0],['direct',[8,8],5],['beyond',[10,8],1]]){
+  test('contact fixture '+label,()=>{
+    const g=setup();
+    Object.assign(g.ball,{x:8,y:8});
+    g.target('a',...target,0);
+    g.tick(0);
+    assert.equal(g.ball.move,null);
+    g.tick(MOVEMENT_MS);
+    assert.equal(g.ball.roll?.total??0,steps);
+  });
+}
+
+test('bench retouch while the ball leaves a shared destination',()=>{
+  const g=setup();
+  Object.assign(g.ball,{x:8,y:8});
+  g.target('a',8,8,0);
+  g.tick(0);
+  g.launch(0,1,4,180);
+  g.tick(180);
+  g.tick(MOVEMENT_MS);
+  assert.deepEqual([g.ball.roll.dx,g.ball.roll.dy,g.ball.roll.total],[1,0,5]);
+});
