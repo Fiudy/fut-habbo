@@ -1,3 +1,4 @@
+import {loadPitch} from './pitch.js';
 import {currentPos} from './motion.js';
 import {createFloor} from './floor.js';
 import {direction,loadAvatar,paintAvatar} from './avatar.js';
@@ -8,6 +9,8 @@ const notice=document.querySelector('#notice');
 const retry=document.querySelector('#rejoin');
 const red=document.querySelector('#red-score'),blue=document.querySelector('#blue-score');
 const {project,cell,tile}=createFloor(110,226,14);
+let pitch;
+if(canvas.dataset.pitch) loadPitch(canvas.dataset.pitch,project,canvas).then(value=>{pitch=value}).catch(console.error);
 let atlas;
 if (canvas.dataset.atlas) loadAvatar(canvas.dataset.atlas).then(value=>{atlas=value;}).catch(console.error);
 let socket,ownId,state,receivedAt=0,hover,pin,full=false,retryTimer=0;
@@ -95,6 +98,15 @@ function field(w,h,goal) {
   const slab=projectedRect(-.5,-.5,w-.5,h-.5);
   poly(slab.map(([x,y])=>[x,y+9]),'#0c1812');
   poly(slab,'#326344','#63856a');
+  if(pitch && w===23 && h===17){
+    ctx.drawImage(pitch,0,0);
+    for(let x=0;x<w;x++)for(let y=0;y<h;y++)poly(tile(x,y),null,'#294d2490');
+  } else drawTrainingFloor(w,h,goal,slab);
+  if(pin&&onField(pin.x,pin.y))poly(tile(pin.x,pin.y),'#fffbc638','#ffe2a1');
+  if(hover&&onField(hover.x,hover.y))poly(tile(hover.x,hover.y),'#fff8dd33','#fff8dd');
+}
+
+function drawTrainingFloor(w,h,goal,slab){
   for(let x=0;x<w;x++)for(let y=0;y<h;y++){
     const fill= (Math.floor(x/3)+Math.floor(y/3))%2 ? '#598637':'#608d3b';
     poly(tile(x,y),fill,'#3c642d');
@@ -127,8 +139,7 @@ function field(w,h,goal) {
     const [px,py]=project(x,(h-1)/2);
     poly([[px,py-1],[px+3,py],[px,py+1],[px-3,py]],stripe);
   }
-  if(pin&&onField(pin.x,pin.y))poly(tile(pin.x,pin.y),'#fffbc638','#ffe2a1');
-  if(hover&&onField(hover.x,hover.y))poly(tile(hover.x,hover.y),'#fff8dd33','#fff8dd');
+
 }
 function drawNet(edge,goal,direction){
   const far=edge+direction*1.15, start=goal[0]-.5,end=goal[1]+.5,height=42;

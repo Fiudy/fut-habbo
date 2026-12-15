@@ -10,7 +10,7 @@ export function createGameServer({ serveStatic = false } = {}) {
   const game = new Game();
   const files = new Map();
   if (serveStatic) for (const [route,name,type] of [
-    ['/','index.html','text/html'], ['/style.css','style.css','text/css'], ...['main.js','floor.js','avatar.js','motion.js'].map(name=>['/'+name,name,'text/javascript'])
+    ['/','index.html','text/html'], ['/style.css','style.css','text/css'], ...['main.js','floor.js','avatar.js','motion.js','pitch.js'].map(name=>['/'+name,name,'text/javascript'])
   ]) files.set(route,{ data:readFileSync(new URL('../frontend/'+name,import.meta.url)),type });
   const server=createServer((req,res)=>{
     const pathname=req.url?.split('?')[0];
