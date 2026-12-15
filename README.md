@@ -8,6 +8,12 @@ No PC anfitrião, execute `docker compose up --build -d`. Abra `http://localhost
 
 [Configuração, regras do protótipo e próximos passos](docs/roteiro.md).
 
+## Revisão de fidelidade ao Habblet
+
+A versão LAN atual é a base de rede; a quadra, o boneco e o movimento ainda não passaram na revisão de fidelidade.
+
+- [Roadmap e critérios de aceite](docs/roadmap-fidelidade-habblet.md)
+
 ## Pesquisa
 
 - [Fontes, vídeos e referências visuais](docs/pesquisa/fontes.md)
