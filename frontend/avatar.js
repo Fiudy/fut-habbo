@@ -29,3 +29,19 @@ export async function loadAvatar(url) {
   await image.decode();
   return {...data,image};
 }
+
+export async function loadFootballAtlas(url) {
+  const image = new Image();
+  image.src = url;
+  await image.decode();
+  return image;
+}
+
+export function paintFootballAvatar(ctx, image, facing, elapsed, x, y, moving) {
+  const directionIndex = {N: 0, NE: 1, E: 2, SE: 3, S: 4, SW: 5, W: 6, NW: 7}[facing] ?? 0;
+  const frame = moving ? Math.floor(elapsed / 110) % 8 : 0;
+  const sourceX = frame * 34;
+  const sourceY = 0;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(image, sourceX, sourceY, 34, 80, Math.round(x - 17), Math.round(y - 74), 34, 80);
+}

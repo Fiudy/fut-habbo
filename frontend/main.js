@@ -2,7 +2,7 @@ import {loadEquipment,paintFootball,goalLayers} from './equipment.js';
 import {loadPitch} from './pitch.js';
 import {currentPos} from './motion.js';
 import {createFloor} from './floor.js';
-import {direction,loadAvatar,paintAvatar} from './avatar.js';
+import {direction,loadAvatar,paintAvatar,loadFootballAtlas,paintFootballAvatar} from './avatar.js';
 const canvas=document.querySelector('#field');
 const view=canvas.parentElement;
 const zoom=document.querySelector('#zoom');
@@ -27,6 +27,8 @@ let pitch;
 if(canvas.dataset.pitch) loadPitch(canvas.dataset.pitch,project,canvas).then(value=>{pitch=value}).catch(console.error);
 let atlas;
 if (canvas.dataset.atlas) loadAvatar(canvas.dataset.atlas).then(value=>{atlas=value;}).catch(console.error);
+let footballAtlas;
+if (canvas.dataset.avatar) loadFootballAtlas(canvas.dataset.avatar).then(value=>{footballAtlas=value;}).catch(console.error);
 let socket,ownId,state,receivedAt=0,hover,pin,full=false,retryTimer=0;
 const onField=(x,y)=>x>=0&&y>=0&&x<(state?.width??23)&&y<(state?.height??17);
 const same=(p,x,y)=>p?.x===x&&p?.y===y;
@@ -178,6 +180,11 @@ function drawNet(edge,goal,direction){
 
 function drawPlayer(p,at){
   const pos=currentPos(p,at),[px,py]=project(...pos),x=Math.round(px),y=Math.round(py);
+  if(footballAtlas){
+    ctx.beginPath();ctx.ellipse(x,y,8,3,0,0,Math.PI*2);ctx.fillStyle='#10211672';ctx.fill();
+    paintFootballAvatar(ctx,footballAtlas,direction(p.dx,p.dy),at-(p.walkAt??0),x,y,Boolean(p.move));
+    return;
+  }
   if(atlas){
     const kicking=p.kickAt!=null && at-p.kickAt<atlas.kickMs;
     const pose=kicking?'kick':p.move?'walk':'idle';
