@@ -1,0 +1,56 @@
+﻿[
+    {
+        "name":  "hh_human_body",
+        "revision":  "38955",
+        "nitro":  "https://cdn.habboassets.com/derived/clothing/hh_human_body/38955/hh_human_body.nitro",
+        "swf":  "https://cdn.habboassets.com/images.habbo.com/gordon/flash-assets-PRODUCTION-202612042351-895015544/hh_human_body.swf"
+    },
+    {
+        "name":  "shirt_M_football1",
+        "revision":  "27010",
+        "nitro":  "https://cdn.habboassets.com/derived/clothing/shirt_M_football1/27010/shirt_M_football1.nitro",
+        "swf":  "https://cdn.habboassets.com/images.habbo.com/gordon/flash-assets-PRODUCTION-202612042351-895015544/shirt_M_football1.swf"
+    },
+    {
+        "name":  "shirt_F_football1",
+        "revision":  "26453",
+        "nitro":  "https://cdn.habboassets.com/derived/clothing/shirt_F_football1/26453/shirt_F_football1.nitro",
+        "swf":  "https://cdn.habboassets.com/images.habbo.com/gordon/flash-assets-PRODUCTION-202612042351-895015544/shirt_F_football1.swf"
+    },
+    {
+        "name":  "shirt_M_football2",
+        "revision":  "26445",
+        "nitro":  "https://cdn.habboassets.com/derived/clothing/shirt_M_football2/26445/shirt_M_football2.nitro",
+        "swf":  "https://cdn.habboassets.com/images.habbo.com/gordon/flash-assets-PRODUCTION-202612042351-895015544/shirt_M_football2.swf"
+    },
+    {
+        "name":  "shirt_F_football2",
+        "revision":  "26453",
+        "nitro":  "https://cdn.habboassets.com/derived/clothing/shirt_F_football2/26453/shirt_F_football2.nitro",
+        "swf":  "https://cdn.habboassets.com/images.habbo.com/gordon/flash-assets-PRODUCTION-202612042351-895015544/shirt_F_football2.swf"
+    },
+    {
+        "name":  "shirt_M_football3",
+        "revision":  "26445",
+        "nitro":  "https://cdn.habboassets.com/derived/clothing/shirt_M_football3/26445/shirt_M_football3.nitro",
+        "swf":  "https://cdn.habboassets.com/images.habbo.com/gordon/flash-assets-PRODUCTION-202612042351-895015544/shirt_M_football3.swf"
+    },
+    {
+        "name":  "shirt_F_football3",
+        "revision":  "26453",
+        "nitro":  "https://cdn.habboassets.com/derived/clothing/shirt_F_football3/26453/shirt_F_football3.nitro",
+        "swf":  "https://cdn.habboassets.com/images.habbo.com/gordon/flash-assets-PRODUCTION-202612042351-895015544/shirt_F_football3.swf"
+    },
+    {
+        "name":  "trousers_U_football",
+        "revision":  "27010",
+        "nitro":  "https://cdn.habboassets.com/derived/clothing/trousers_U_football/27010/trousers_U_football.nitro",
+        "swf":  "https://cdn.habboassets.com/images.habbo.com/gordon/flash-assets-PRODUCTION-202612042351-895015544/trousers_U_football.swf"
+    },
+    {
+        "name":  "shoes_U_football",
+        "revision":  "27010",
+        "nitro":  "https://cdn.habboassets.com/derived/clothing/shoes_U_football/27010/shoes_U_football.nitro",
+        "swf":  "https://cdn.habboassets.com/images.habbo.com/gordon/flash-assets-PRODUCTION-202612042351-895015544/shoes_U_football.swf"
+    }
+]
