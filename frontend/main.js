@@ -10,7 +10,6 @@ const {project,cell,tile}=createFloor(110,226,14);
 let atlas;
 if (canvas.dataset.atlas) loadAvatar(canvas.dataset.atlas).then(value=>{atlas=value;}).catch(console.error);
 let socket,ownId,state,receivedAt=0,hover,pin,full=false,retryTimer=0;
-const project=(x,y)=>[originX+(x+y)*halfW,originY+(y-x)*halfH];
 const onField=(x,y)=>x>=0&&y>=0&&x<(state?.width??23)&&y<(state?.height??17);
 const same=(p,x,y)=>p?.x===x&&p?.y===y;
 
@@ -88,28 +87,31 @@ function line(points,color){
   ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
   ctx.strokeStyle=color;ctx.stroke();
 }
-function tile(x,y){
-  const [a,b]=project(x,y);
-  return [[a,b-halfH],[a+halfW,b],[a,b+halfH],[a-halfW,b]];
-}
 function box(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h);}
 function projectedRect(x1,y1,x2,y2){return [[x1,y1],[x2,y1],[x2,y2],[x1,y2]].map(([x,y])=>project(x,y));}
 function currentPos(entity,at){
   const m=entity.move;
-  const t=m?Math.min(1,Math.max(0,(at-m.start)/m.duration)):0;
+  let t=m?Math.min(1,Math.max(0,(at-m.start)/m.duration)):0;
+  if(entity.side) t=t*t*(3-2*t);
   return [entity.x+(m?m.x-entity.x:0)*t,entity.y+(m?m.y-entity.y:0)*t];
 }
 
 function field(w,h,goal) {
-  ctx.fillStyle='#182920';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#080a07';ctx.fillRect(0,0,canvas.width,canvas.height);
   const slab=projectedRect(-.5,-.5,w-.5,h-.5);
   poly(slab.map(([x,y])=>[x,y+9]),'#0c1812');
   poly(slab,'#326344','#63856a');
   for(let x=0;x<w;x++)for(let y=0;y<h;y++){
-    const fill= Math.floor(x/3)%2 ? '#599347':'#609a4c';
-    poly(tile(x,y),fill,'#355e31');
+    const fill= (Math.floor(x/3)+Math.floor(y/3))%2 ? '#598637':'#608d3b';
+    poly(tile(x,y),fill,'#3c642d');
+    const [cx,cy]=project(x,y);
+    const offset=(7*x+3*y)%9-4;
+    box(cx+offset,cy-2,2,1,'#77964c');
+    box(cx-offset,cy+2,2,1,'#487130');
   }
   const stripe='#d3e6bb';
+  for(let i=2.5;i<w-.5;i+=3)line([project(i,-.5),project(i,h-.5)],'#304c24');
+  for(let j=2.5;j<h-.5;j+=3)line([project(-.5,j),project(w-.5,j)],'#304c24');
   poly(slab,null,stripe);
   line([project((w-1)/2,-.5),project((w-1)/2,h-.5)],stripe);
   let ring=[];
@@ -123,15 +125,24 @@ function field(w,h,goal) {
   if(hover&&onField(hover.x,hover.y))poly(tile(hover.x,hover.y),null,'#fff8dd');
 }
 function drawNet(edge,goal,direction){
-  const far=edge+direction*1.15, start=goal[0]-.5,end=goal[1]+.5,height=23;
+  const far=edge+direction*1.15, start=goal[0]-.5,end=goal[1]+.5,height=42;
   const frontA=project(edge,start),frontB=project(edge,end);
   const backA=project(far,start),backB=project(far,end);
   const rise=([x,y])=>[x,y-height];
   poly([frontA,backA,backB,frontB],'#cceddb22');
   poly([rise(frontA),rise(backA),rise(backB),rise(frontB)],'#cfefdb39','#a7c2b4');
-  for(let j=start;j<=end;j+=.5){const v=project(far,j);line([v,rise(v)],'#a6c4af8c');}
-  for(let dh=0;dh<=height;dh+=5){line([[backA[0],backA[1]-dh],[backB[0],backB[1]-dh]],'#a6c4af8c');}
-  return [[frontA,rise(frontA)],[rise(frontA),rise(frontB)],[rise(frontB),frontB]];
+  for(let j=start;j<=end;j+=.25){const v=project(far,j);line([v,rise(v)],'#a6c4af8c');}
+  for(let dh=0;dh<=height;dh+=3){line([[backA[0],backA[1]-dh],[backB[0],backB[1]-dh]],'#a6c4af8c');}
+  const bars=[[frontA,rise(frontA),frontA[1]],[frontB,rise(frontB),frontB[1]]];
+  for(let j=start;j<end;j+=.25){
+    const base=project(edge,j+.125);
+    bars.push([rise(project(edge,j)),rise(project(edge,j+.25)),base[1]]);
+  }
+  for(const j of [start,end]){
+    const front=project(edge,j),back=project(far,j);
+    bars.push([rise(front),rise(back),(front[1]+back[1])/2],[back,rise(back),back[1]]);
+  }
+  return bars;
 }
 
 function drawPlayer(p,at){
@@ -158,9 +169,8 @@ function render(now){
   let entities=[];
   for(const [x,dir] of [[-.5,-1],[w-.5,1]]){
     const bars=drawNet(x,g,dir);
-    for(const bar of bars){
-      const y=Math.max(...bar.map(p=>p[1]));
-      entities.push({y,draw:()=>line(bar,'#dae9da')});
+    for(const [from,to,y] of bars){
+      entities.push({y,draw:()=>line([from,to],'#dae9da')});
     }
   }
   if(state){

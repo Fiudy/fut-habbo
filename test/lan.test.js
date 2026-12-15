@@ -59,11 +59,15 @@ test('cross-site browser Origin is refused',async t=>{
 });
 
 test('a real WebSocket match can score and restart for both clients', {timeout:15000}, async t=>{
-  const game=createGameServer();
-  t.after(()=>game.stop());
-  game.server.listen(0,'127.0.0.1');await once(game.server,'listening');
-  const url='ws://127.0.0.1:'+game.server.address().port+'/ws';
+  let url=process.env.FUT_TEST_WS;
+  if(!url){
+    const game=createGameServer();
+    t.after(()=>game.stop());
+    game.server.listen(0,'127.0.0.1');await once(game.server,'listening');
+    url='ws://127.0.0.1:'+game.server.address().port+'/ws';
+  }
   const coral=connect(url),azul=connect(url);
+  t.after(()=>{coral.ws.terminate();azul.ws.terminate();});
   const red=await until(()=>coral.packets.find(m=>m.type==='welcome'));
   const blue=await until(()=>azul.packets.find(m=>m.type==='welcome'));
   await until(()=>azul.packets.find(m=>m.phase==='playing'));
@@ -76,5 +80,6 @@ test('a real WebSocket match can score and restart for both clients', {timeout:1
   }
   const scoreReached=c=>c.packets.some(m=>m.phase==='goal'&&m.score.red===1&&m.score.blue===0);
   await until(()=>scoreReached(coral)&&scoreReached(azul));
-  await until(()=>azul.packets.some(m=>m.phase==='playing'&&m.score.red===1&&m.ball.x===11&&m.players.find(p=>p.id===red.id)?.x===7));
+  const restarted=c=>c.packets.some(m=>m.phase==='playing'&&m.score.red===1&&m.ball.x===11&&m.players.find(p=>p.id===red.id)?.x===7);
+  await until(()=>restarted(coral)&&restarted(azul));
 });
