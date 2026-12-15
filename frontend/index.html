@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142820">
+<title>Fut-Habbo · Quadra LAN</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/main.js"></script>
+</head>
+<body>
+<main>
+  <header><div><p class="eyebrow">FUTEBOL DE QUADRA · LAN</p><h1>Fut-Habbo</h1></div><p id="connection" role="status">Conectando…</p></header>
+  <section class="scoreboard" aria-label="Placar">
+    <div class="team red"><span>Coral</span><strong id="red-score">0</strong></div>
+    <span class="versus" aria-hidden="true">×</span>
+    <div class="team blue"><strong id="blue-score">0</strong><span>Azul</span></div>
+  </section>
+  <section class="stage" aria-label="Quadra">
+    <canvas id="field" width="752" height="414" tabindex="0" aria-label="Campo isométrico" aria-describedby="controls"></canvas>
+    <div id="notice" class="notice" aria-live="polite"><strong>Preparando a quadra</strong></div>
+  </section>
+  <footer id="controls">
+    <p><strong>Clique na casa</strong> para andar. <strong>Clique na bola</strong> para chutar. <strong>Mire além</strong> para conduzir.</p>
+    <p>Teclado: foque a quadra, escolha a casa com as setas (Shift para passos num eixo) e confirme com Enter.</p>
+    <button id="rejoin" type="button" hidden>Tentar entrar novamente</button>
+  </footer>
+</main>
+</body>
+</html>

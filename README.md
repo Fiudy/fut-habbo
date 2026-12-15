@@ -1,6 +1,12 @@
 # Fut-Habbo
 
-Projeto independente de futebol isométrico em navegador. A primeira etapa é estudar o futebol do Habbo e suas variantes comunitárias antes de escolher o comportamento que será reproduzido. Este repositório ainda não contém um jogo.
+Projeto independente de futebol isométrico em navegador. A primeira etapa é estudar o futebol do Habbo e suas variantes comunitárias antes de escolher o comportamento que será reproduzido. O protótipo em rede local tem uma quadra 1×1.
+
+## Jogar em rede local
+
+No PC anfitrião, execute `docker compose up --build -d`. Abra `http://localhost:8080`. No outro PC da mesma rede, abra `http://IP-DO-ANFITRIÃO:8080`.
+
+[Configuração, regras do protótipo e próximos passos](docs/roteiro.md).
 
 ## Pesquisa
 
