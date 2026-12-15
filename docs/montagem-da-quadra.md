@@ -59,3 +59,9 @@ A partida abre com a quadra centralizada e casas de aproximadamente 80 × 40 px.
 No Edge, verificamos 30 seleções com snapshots controlados: o centro e as quatro casas de canto, nas três larguras e nos dois modos. Todos os cliques enviaram o destino esperado, inclusive depois de rolar a quadra. A captura local está em .git/revisao/zoom-perto.png.
 
 A consulta de detalhes da biblioteca hh_human_body também respondeu HTTP 200 e listou uma revisão, 38955, com o campo sets vazio. A busca pública por fball_ball em gamedata de textos retornou zero registros. Essa consulta pesquisa textos externos; a identificação da Bola (normal) continua em aberto. O catálogo específico de mobis aceita pesquisa por classname em GET /furniture. [Documentação da API v2](https://www.habboassets.com/api)
+
+### Correção da bola, traves e zoom
+
+A instalação local da porta 8081 carrega as peças do gramado por tiles.json e as camadas originais de fball_ball5, fball_goal_g e fball_goal_y por equipment.json. Foi escolhida a bola alaranjada entre as duas variantes enviadas. O desenho usa a sombra, os pivôs e os três quadros de rolamento por direção. A trave verde fica na linha de fundo mais próxima e a amarela na oposta. Ambas cobrem a abertura de cinco casas usada pelo servidor. O avatar continua como marcador.
+
+O modo inicial voltou a ser **Quadra inteira**. Em uma janela de 1168 px a casa mede 54,4 × 27,2 px, ante 80 × 40 px na revisão anterior. O modo De perto continua disponível com ampliação mais moderada. O canvas recebeu margem superior para acomodar a altura das traves. Captura local em .git/revisao/quadra-bola-traves.png. Os dois JSON de arte ficam nos volumes privados do Compose da revisão.

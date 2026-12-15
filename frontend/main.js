@@ -1,3 +1,4 @@
+import {loadEquipment,paintFootball,goalLayers} from './equipment.js';
 import {loadPitch} from './pitch.js';
 import {currentPos} from './motion.js';
 import {createFloor} from './floor.js';
@@ -19,7 +20,9 @@ const status=document.querySelector('#connection');
 const notice=document.querySelector('#notice');
 const retry=document.querySelector('#rejoin');
 const red=document.querySelector('#red-score'),blue=document.querySelector('#blue-score');
-const {project,cell,tile}=createFloor(26,190,14);
+const {project,cell,tile}=createFloor(26,210,14);
+let equipment;
+if(canvas.dataset.equipment) loadEquipment(canvas.dataset.equipment).then(value=>{equipment=value}).catch(console.error);
 let pitch;
 if(canvas.dataset.pitch) loadPitch(canvas.dataset.pitch,project,canvas).then(value=>{pitch=value}).catch(console.error);
 let atlas;
@@ -186,6 +189,10 @@ function drawPlayer(p,at){
 }
 function drawBall(b,at){
   const [sx,sy]=project(...currentPos(b,at)),x=Math.round(sx),y=Math.round(sy);
+  if(equipment){
+    paintFootball(ctx,equipment.fball_ball5,b,at,x,y);
+    return;
+  }
   box(x-5,y+1,10,3,'#101f158c');
   poly([[x-4,y-3],[x-2,y-6],[x+3,y-6],[x+5,y-3],[x+4,y],[x+1,y+2],[x-3,y+1]],'#f6f1de','#182425');
   box(x-1,y-4,3,3,'#283532');box(x-3,y-2,1,2,'#283532');
@@ -196,6 +203,11 @@ function render(now){
   field(w,h,g);
   let entities=[];
   for(const [x,dir] of [[-.5,-1],[w-.5,1]]){
+    if(equipment){
+      const item=dir<0?equipment.fball_goal_g:equipment.fball_goal_y;
+      entities.push(...goalLayers(ctx,item,x,g,dir,project));
+      continue;
+    }
     const bars=drawNet(x,g,dir);
     for(const [from,to,y] of bars){
       entities.push({y,draw:()=>line([from,to],'#dae9da')});
