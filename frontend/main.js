@@ -8,7 +8,7 @@ const status=document.querySelector('#connection');
 const notice=document.querySelector('#notice');
 const retry=document.querySelector('#rejoin');
 const red=document.querySelector('#red-score'),blue=document.querySelector('#blue-score');
-const {project,cell,tile}=createFloor(110,226,14);
+const {project,cell,tile}=createFloor(26,190,14);
 let pitch;
 if(canvas.dataset.pitch) loadPitch(canvas.dataset.pitch,project,canvas).then(value=>{pitch=value}).catch(console.error);
 let atlas;

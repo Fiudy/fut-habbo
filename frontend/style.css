@@ -1,7 +1,7 @@
 :root{color-scheme:dark;font-family:system-ui,sans-serif;background:#121d18;color:#f4f4df;--border:#3e5b4e}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at top,#294035,#121d18 65%);min-height:100svh}
-main{width:min(100% - 2rem,63rem);margin:auto;padding:1.8rem 0 1.2rem}
+main{width:min(100% - 2rem,82rem);margin:auto;padding:1.8rem 0 1.2rem}
 header{display:flex;align-items:end;justify-content:space-between;gap:.8rem;margin-bottom:1.1rem}
 h1{margin:.16rem 0 0;font-size:clamp(2rem,6vw,4rem);line-height:.92;letter-spacing:-.075em}
 .eyebrow{letter-spacing:.15em;font-weight:750;font-size:.72rem;color:#a7c6af;margin:0}

@@ -33,3 +33,5 @@ A versão LAN atual é a base de rede; a quadra, o boneco e o movimento ainda n�
 Identifique a variante, a data ou versão, a fonte e o que se pode verificar. Separe observação direta, regra publicada, leitura de emulador e relato comunitário. Uma imagem comprova composição visual, não a física da bola. Um emulador comprova o que ele implementa, não o que o servidor oficial executa.
 
 Imagens, vídeos e código de terceiros são referenciados na origem. Não publique sprites, áudios, clientes, binários nem pacotes de emuladores aqui sem verificar a permissão de redistribuição. O projeto não é afiliado nem endossado pela Sulake.
+
+[Montagem do gramado, zoom e catálogo de assets](docs/montagem-da-quadra.md)
