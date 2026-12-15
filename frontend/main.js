@@ -1,3 +1,4 @@
+import {currentPos} from './motion.js';
 import {createFloor} from './floor.js';
 import {direction,loadAvatar,paintAvatar} from './avatar.js';
 const canvas=document.querySelector('#field');
@@ -89,13 +90,6 @@ function line(points,color){
 }
 function box(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h);}
 function projectedRect(x1,y1,x2,y2){return [[x1,y1],[x2,y1],[x2,y2],[x1,y2]].map(([x,y])=>project(x,y));}
-function currentPos(entity,at){
-  const m=entity.move;
-  let t=m?Math.min(1,Math.max(0,(at-m.start)/m.duration)):0;
-  if(entity.side) t=t*t*(3-2*t);
-  return [entity.x+(m?m.x-entity.x:0)*t,entity.y+(m?m.y-entity.y:0)*t];
-}
-
 function field(w,h,goal) {
   ctx.fillStyle='#080a07';ctx.fillRect(0,0,canvas.width,canvas.height);
   const slab=projectedRect(-.5,-.5,w-.5,h-.5);
@@ -106,8 +100,8 @@ function field(w,h,goal) {
     poly(tile(x,y),fill,'#3c642d');
     const [cx,cy]=project(x,y);
     const offset=(7*x+3*y)%9-4;
-    box(cx+offset,cy-2,2,1,'#77964c');
-    box(cx-offset,cy+2,2,1,'#487130');
+    box(cx+offset,cy-2,1,1,'#698d44');
+    box(cx-offset,cy+2,1,1,'#508135');
   }
   const stripe='#d3e6bb';
   for(let i=2.5;i<w-.5;i+=3)line([project(i,-.5),project(i,h-.5)],'#304c24');
@@ -115,14 +109,26 @@ function field(w,h,goal) {
   poly(slab,null,stripe);
   line([project((w-1)/2,-.5),project((w-1)/2,h-.5)],stripe);
   let ring=[];
-  for(let a=0;a<=32;a++){const rad=a/32*Math.PI*2;ring.push(project((w-1)/2+Math.cos(rad)*2.5,(h-1)/2+Math.sin(rad)*2.5));}
+  for(let a=0;a<=32;a++){const rad=a/32*Math.PI*2;ring.push(project((w-1)/2+Math.cos(rad)*1.45,(h-1)/2+Math.sin(rad)*1.45));}
   line(ring,stripe);
   for(const side of [-1,1]){
     const edge=side<0?-.5:w-.5;
     poly(projectedRect(edge,goal[0]-2,edge-side*3,goal[1]+2),null,stripe);
   }
+  for(const x of [-.5,w-.5])for(const y of [-.5,h-.5]){
+    const arc=[];
+    for(let i=0;i<=8;i++){
+      const angle=i*Math.PI/16;
+      arc.push(project(x+Math.cos(angle)*(x<0?1:-1),y+Math.sin(angle)*(y<0?1:-1)));
+    }
+    line(arc,stripe);
+  }
+  for(const x of [2,w-3,(w-1)/2]){
+    const [px,py]=project(x,(h-1)/2);
+    poly([[px,py-1],[px+3,py],[px,py+1],[px-3,py]],stripe);
+  }
   if(pin&&onField(pin.x,pin.y))poly(tile(pin.x,pin.y),'#fffbc638','#ffe2a1');
-  if(hover&&onField(hover.x,hover.y))poly(tile(hover.x,hover.y),null,'#fff8dd');
+  if(hover&&onField(hover.x,hover.y))poly(tile(hover.x,hover.y),'#fff8dd33','#fff8dd');
 }
 function drawNet(edge,goal,direction){
   const far=edge+direction*1.15, start=goal[0]-.5,end=goal[1]+.5,height=42;

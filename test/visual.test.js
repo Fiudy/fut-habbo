@@ -27,3 +27,18 @@ test('neutral two-piece atlas preserves layer order and native pivots',()=>{
   paintAvatar({drawImage:(...args)=>draws.push(args)},atlas,'walk','NE',61,20,30,{arm:'sleeve'});
   assert.deepEqual(draws.map(args=>args.slice(-4)),[[19,29,2,2],[18,26,3,4]]);
 });
+
+test('walk interpolation lands on the same cell at 30, 60 and 144 FPS',async()=>{
+  const {currentPos}=await import('../frontend/motion.js');
+  const player={side:'red',x:3,y:4,move:{x:4,y:5,start:100,duration:220}};
+  for(const fps of [30,60,144]){
+    let last=3;
+    for(let t=0;t<420;t+=1000/fps){
+      const [x,y]=currentPos(player,t);
+      assert.ok(x>=last && x<=4 && Math.abs(y-x-1)<1e-12);
+      last=x;
+    }
+    assert.equal(last,4);
+  }
+  assert.deepEqual(currentPos(player,210),[3.5,4.5]);
+});

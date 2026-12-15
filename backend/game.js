@@ -40,7 +40,7 @@ export class Game {
     if(this.players.size===2) this.reset(true);
     return side;
   }
-  leave(id) { if(this.players.delete(id)) this.reset(true); }
+  leave(id) { if(this.players.delete(id)) { this.record({type:"stop",id,reason:"disconnect",now:performance.now()}); this.reset(true); } }
   reset(clearScore = false) {
     this.restartUntil=0; this.ball=center();
     for(const p of this.players.values()) Object.assign(p,spawn(p.side));
@@ -54,7 +54,7 @@ export class Game {
   target(id,x,y,now=performance.now()) {
     const p=this.players.get(id);
     if(!p||this.players.size!==2||this.restartUntil||!Number.isInteger(x)||!Number.isInteger(y)||!inside(x,y)) return false;
-    this.record({type:"click",id,now,from:[p.x,p.y],target:[x,y],previous:p.goal});
+    this.record({type:"click",id,now,from:[p.x,p.y],target:[x,y],previous:p.goal,reason:p.goal?"retarget":"walk"});
     p.goal={x,y};
     return true;
   }
@@ -90,14 +90,17 @@ export class Game {
 
     for(const p of this.players.values()) {
       if(!p.goal||p.move) continue;
-      if(p.x===p.goal.x&&p.y===p.goal.y) { p.goal=null; p.walkAt=null; continue; }
+      if(p.x===p.goal.x&&p.y===p.goal.y) { this.record({type:"stop",id:p.id,reason:"arrival",now}); p.goal=null; p.walkAt=null; continue; }
       const blocked=new Set();
       for(const other of this.players.values()) if(other!==p) {
         blocked.add(key(other.x,other.y));
         if(other.move) blocked.add(key(other.move.x,other.move.y));
       }
       const n=nextStep(p,blocked);
-      if(!n) { p.walkAt=null; continue; }
+      if(!n) {
+        if(p.walkAt!=null) this.record({type:"stop",id:p.id,reason:"blocked",now});
+        p.walkAt=null; continue;
+      }
       p.dx=n.x-p.x; p.dy=n.y-p.y;
       p.walkAt??=now;
       this.record({type:"step",id:p.id,from:[p.x,p.y],to:[n.x,n.y],target:p.goal,direction:[p.dx,p.dy],start:now,end:now+MOVEMENT_MS});
