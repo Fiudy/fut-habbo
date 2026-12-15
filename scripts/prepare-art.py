@@ -74,7 +74,10 @@ for idx in (1,2,3,4,5,7,8):
 write('tiles.json',tiles)
 
 items={}
-for name in ('fball_ball5','fball_goal_g','fball_goal_y','fball_fnc1'):
+names=['fball_ball5','fball_goal_g','fball_goal_y','fball_fnc1']
+if (root/'assets/football/source/fball_ball-swf.zip').is_file():
+    names.append('fball_ball')
+for name in names:
     items[name]={}
     for key,img,x,y in furniture(name):
         part,di,frame=key.split('_');key=f'{di}-{part}-{frame}';f=f'{name}-{key}.png'

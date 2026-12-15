@@ -238,7 +238,7 @@ function drawPlayer(p,at){
 function drawBall(b,at){
   const [sx,sy]=project(...currentPos(b,at)),x=Math.round(sx),y=Math.round(sy);
   if(equipment){
-    paintFootball(ctx,equipment.fball_ball5,b,at,x,y);
+    paintFootball(ctx,equipment.fball_ball??equipment.fball_ball5,b,at,x,y);
     return;
   }
   box(x-5,y+1,10,3,'#101f158c');
