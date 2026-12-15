@@ -10,6 +10,8 @@ Projeto independente de futebol isométrico em navegador. A primeira etapa é es
 
 - [Rodada 02: do clique ao gol](docs/pesquisa/mecanica-rodada-02.md)
 
+- [Rodada 03: ensaio na quadra do Habblet](docs/pesquisa/habblet-ensaio-na-quadra.md)
+
 ## Como registrar novas descobertas
 
 Identifique a variante, a data ou versão, a fonte e o que se pode verificar. Separe observação direta, regra publicada, leitura de emulador e relato comunitário. Uma imagem comprova composição visual, não a física da bola. Um emulador comprova o que ele implementa, não o que o servidor oficial executa.
