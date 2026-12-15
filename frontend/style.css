@@ -20,3 +20,10 @@ footer strong{color:#f4f4df}
 button{font:inherit;font-weight:750;background:#fce49a;color:#242015;padding:.45rem .8rem;border:0;border-radius:.3rem;margin-top:.5rem;cursor:pointer}
 button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(max-width:480px){main{width:calc(100% - 1rem);padding:1rem 0}.notice{bottom:.35rem}#connection{font-size:.75rem}}
+
+.field-view{overflow:auto;max-height:76svh;overscroll-behavior:contain}
+.field-view canvas{min-width:1668px}
+.field-view.full{max-height:none}
+.field-view.full canvas{min-width:0}
+#controls label{display:inline-flex;align-items:center;gap:.5rem;margin-top:.75rem}
+#zoom{font:inherit;padding:.25rem}

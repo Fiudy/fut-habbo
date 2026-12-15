@@ -3,6 +3,17 @@ import {currentPos} from './motion.js';
 import {createFloor} from './floor.js';
 import {direction,loadAvatar,paintAvatar} from './avatar.js';
 const canvas=document.querySelector('#field');
+const view=canvas.parentElement;
+const zoom=document.querySelector('#zoom');
+function centerView(){
+  view.scrollLeft=(view.scrollWidth-view.clientWidth)/2;
+  view.scrollTop=(view.scrollHeight-view.clientHeight)/2;
+}
+zoom.addEventListener('change',()=>{
+  view.classList.toggle('full',zoom.value==='full');
+  centerView();
+});
+centerView();
 const ctx=canvas.getContext('2d');
 const status=document.querySelector('#connection');
 const notice=document.querySelector('#notice');

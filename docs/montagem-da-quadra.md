@@ -45,3 +45,17 @@ npm test
 ~~~
 
 O arquivo Compose complementar e o pacote em .git/revisao pertencem à instalação local. Em um clone novo, docker compose up --build inicia a versão de piso desenhado. A suíte de 15 testes cobre regras de partida, gol e reinício por WebSocket, geometria, interpolação e a fixture do compositor de avatar.
+
+### Zoom de perto e verificação mais recente
+
+A partida abre com a quadra centralizada e casas de aproximadamente 80 × 40 px. Escolhemos essa escala para a revisão visual. Na janela de 1168 px, cada casa ficou 47% mais larga que na revisão anterior. A área visível tem rolagem horizontal e vertical para alcançar as bordas. O seletor **Zoom da quadra**, abaixo do campo, permite voltar à **Quadra inteira**. O cabeçalho mostra o título e o estado da conexão; o rótulo decorativo anterior foi removido.
+
+| Largura da janela | De perto | Quadra inteira |
+| --- | --- | --- |
+| 1168 px | 80 × 40 px | 54,4 × 27,2 px |
+| 768 px | 80 × 40 px | 35,2 × 17,6 px |
+| 390 px | 80 × 40 px | 17,8 × 8,9 px |
+
+No Edge, verificamos 30 seleções com snapshots controlados: o centro e as quatro casas de canto, nas três larguras e nos dois modos. Todos os cliques enviaram o destino esperado, inclusive depois de rolar a quadra. A captura local está em .git/revisao/zoom-perto.png.
+
+A consulta de detalhes da biblioteca hh_human_body também respondeu HTTP 200 e listou uma revisão, 38955, com o campo sets vazio. A busca pública por fball_ball em gamedata de textos retornou zero registros. Essa consulta pesquisa textos externos; a identificação da Bola (normal) continua em aberto. O catálogo específico de mobis aceita pesquisa por classname em GET /furniture. [Documentação da API v2](https://www.habboassets.com/api)
