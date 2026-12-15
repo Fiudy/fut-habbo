@@ -1,10 +1,14 @@
+import {createFloor} from './floor.js';
+import {direction,loadAvatar,paintAvatar} from './avatar.js';
 const canvas=document.querySelector('#field');
 const ctx=canvas.getContext('2d');
 const status=document.querySelector('#connection');
 const notice=document.querySelector('#notice');
 const retry=document.querySelector('#rejoin');
 const red=document.querySelector('#red-score'),blue=document.querySelector('#blue-score');
-const halfW=16,halfH=8,originX=57,originY=221;
+const {project,cell,tile}=createFloor(110,226,14);
+let atlas;
+if (canvas.dataset.atlas) loadAvatar(canvas.dataset.atlas).then(value=>{atlas=value;}).catch(console.error);
 let socket,ownId,state,receivedAt=0,hover,pin,full=false,retryTimer=0;
 const project=(x,y)=>[originX+(x+y)*halfW,originY+(y-x)*halfH];
 const onField=(x,y)=>x>=0&&y>=0&&x<(state?.width??23)&&y<(state?.height??17);
@@ -49,9 +53,7 @@ retry.onclick=connect;
 
 function pointOnCanvas(e) {
   const box=canvas.getBoundingClientRect();
-  const sx=(e.clientX-box.left)*canvas.width/box.width-originX;
-  const sy=(e.clientY-box.top)*canvas.height/box.height-originY;
-  return {x:Math.round((sx/halfW-sy/halfH)/2),y:Math.round((sx/halfW+sy/halfH)/2)};
+  return cell((e.clientX-box.left)*canvas.width/box.width,(e.clientY-box.top)*canvas.height/box.height);
 }
 function aim(p) {
   if(!onField(p.x,p.y)||state?.phase!=='playing'||socket?.readyState!==WebSocket.OPEN)return;
@@ -104,8 +106,8 @@ function field(w,h,goal) {
   poly(slab.map(([x,y])=>[x,y+9]),'#0c1812');
   poly(slab,'#326344','#63856a');
   for(let x=0;x<w;x++)for(let y=0;y<h;y++){
-    const fill= Math.floor(x/3)%2 ? '#39744e':'#3e7c54';
-    poly(tile(x,y),fill,'#447859');
+    const fill= Math.floor(x/3)%2 ? '#599347':'#609a4c';
+    poly(tile(x,y),fill,'#355e31');
   }
   const stripe='#d3e6bb';
   poly(slab,null,stripe);
@@ -134,28 +136,14 @@ function drawNet(edge,goal,direction){
 
 function drawPlayer(p,at){
   const pos=currentPos(p,at),[px,py]=project(...pos),x=Math.round(px),y=Math.round(py);
-  const isRed=p.side==='red',back=p.dy-p.dx<0,left=p.dx+p.dy<0;
-  const jersey=isRed?'#f47363':'#63b6f8',trim=isRed?'#9f392e':'#285b9c';
-  const skin=isRed?'#eab486':'#ad7450',shade=isRed?'#b47755':'#7e4c39';
-  const hair=isRed?'#352827':'#251e26';
-  const walk=p.move?[0,2,3,0,-2,-3][Math.floor((at-p.move.start)/42+60)%6]:0;
-  const gait=Number.isFinite(walk)?walk:0;
-  ctx.beginPath();ctx.ellipse(x,y,8,3,0,0,Math.PI*2);ctx.fillStyle='#10211672';ctx.fill();
-  if(p.id===ownId){
-    poly([[x,y-6],[x+10,y],[x,y+6],[x-10,y]],null,'#ffe39d');
-    poly([[x-3,y-39],[x+3,y-39],[x,y-35]],'#ffe39d');
+  if(atlas){
+    const kicking=p.kickAt!=null && at-p.kickAt<atlas.kickMs;
+    const pose=kicking?'kick':p.move?'walk':'idle';
+    paintAvatar(ctx,atlas,pose,direction(p.dx,p.dy),at-(kicking?p.kickAt:p.walkAt??0),x,y,atlas.appearances[p.side]);
+    return;
   }
-  box(x-5,y-10+gait,4,8,'#192536');box(x+1,y-10-gait,4,8,'#192536');
-  box(x-6,y-3+gait,5,3,'#f2ead9');box(x+1,y-3-gait,5,3,'#f2ead9');
-  box(x-8,y-20-gait,4,9,shade);box(x+4,y-20+gait,4,9,skin);
-  box(x-6,y-22,12,12,'#182428');box(x-5,y-21,10,10,jersey);
-  box(left?x-5:x+2,y-20,3,9,trim);
-  if(isRed)box(left?x+4:x-8,y-18+(left?gait:-gait),3,2,'#ffe4b4');
-  if(!isRed)box(x-3,y-16,5,2,'#e8f6ff');
-  box(x-6,y-34,12,13,hair);box(x-7,y-31,14,7,hair);
-  if(!back){box(x-5,y-29,10,7,skin);box(left?x-4:x-1,y-27,5,1,'#332b30');box(x-3,y-23,6,2,shade);}
-  else box(x-4,y-24,8,3,shade);
-  if(!isRed)box(left?x+5:x-7,y-31,3,8,hair);
+  poly(tile(...pos).map(([a,b])=>[x+(a-px)*.5,y+(b-py)*.5]),
+    p.side==='red'?'#ed806d':'#74b6ef',p.id===ownId?'#fff2be':'#233641');
 }
 function drawBall(b,at){
   const [sx,sy]=project(...currentPos(b,at)),x=Math.round(sx),y=Math.round(sy);
