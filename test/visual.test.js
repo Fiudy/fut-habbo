@@ -42,3 +42,15 @@ test('walk interpolation lands on the same cell at 30, 60 and 144 FPS',async()=>
   }
   assert.deepEqual(currentPos(player,210),[3.5,4.5]);
 });
+
+test('football atlas selects independent teams, directions and stride frames', async()=>{
+  const {footballFrame,paintFootballAvatar}=await import('../frontend/avatar.js');
+  const atlas={image:{},width:80,height:96,origin:[40,83],sideRow:{red:0,blue:1}};
+  const dirs=['N','NE','E','SE','S','SW','W','NW'];
+  assert.equal(new Set(dirs.map(d=>footballFrame(atlas,'red',d,0,false).y)).size,8);
+  assert.deepEqual(footballFrame(atlas,'blue','SE',90,true),{x:160,y:960});
+  assert.deepEqual(footballFrame(atlas,'red','SE',90,false),{x:0,y:192});
+  const draws=[];
+  paintFootballAvatar({drawImage:(...args)=>draws.push(args)},atlas,'red','NE',0,300.4,400.6,true);
+  assert.deepEqual(draws[0].slice(1),[80,0,80,96,260,318,80,96]);
+});

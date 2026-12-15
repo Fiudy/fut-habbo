@@ -65,3 +65,12 @@ A consulta de detalhes da biblioteca hh_human_body também respondeu HTTP 200 e 
 A instalação local da porta 8081 carrega as peças do gramado por tiles.json e as camadas originais de fball_ball5, fball_goal_g e fball_goal_y por equipment.json. Foi escolhida a bola alaranjada entre as duas variantes enviadas. O desenho usa a sombra, os pivôs e os três quadros de rolamento por direção. A trave verde fica na linha de fundo mais próxima e a amarela na oposta. Ambas cobrem a abertura de cinco casas usada pelo servidor. O avatar continua como marcador.
 
 O modo inicial voltou a ser **Quadra inteira**. Em uma janela de 1168 px a casa mede 54,4 × 27,2 px, ante 80 × 40 px na revisão anterior. O modo De perto continua disponível com ampliação mais moderada. O canvas recebeu margem superior para acomodar a altura das traves. Captura local em .git/revisao/quadra-bola-traves.png. Os dois JSON de arte ficam nos volumes privados do Compose da revisão.
+
+### Composição a partir dos arquivos versionados
+
+O Docker agora prepara a arte no build com `scripts/prepare-art.py`. São lidos apenas bitmaps e metadados dos arquivos SWF/Nitro locais; o Build.zip não é usado. O resultado fica em `frontend/assets/generated/` (ignorado), e não é necessário copiar manifestos da pasta .git ou fazer chamadas ao catálogo.
+
+- A grade continua com 23 × 17 casas. A composição principal agora tem tiles nativos de 64 × 32, sem suavização no piso intermediário. O modo **De perto** mostra o canvas em tamanho lógico nativo em escala de navegador padrão; **Quadra inteira** ajusta a apresentação ao espaço disponível.
+- Traves preservam as camadas nativas e são centralizadas na abertura do servidor, sem deformação. A arte disponível cobre três casas, enquanto a abertura lógica continua com cinco. A versão não altera gols nem colisões para esconder a diferença.
+- Mureta, passagem e paredes dão contexto à sala. O atlas dos jogadores é montado em oito direções, com quatro quadros de caminhada nativos por lado e paletas distintas. Usa a cabeça base disponível; não acrescenta cabelo ou gesto de chute que não vieram no pacote. A bola usa a variante fball_ball5.
+- No modo Node sem Docker: instale Pillow no seu ambiente Python, execute `python scripts/prepare-art.py`, depois `npm ci` e `npm run dev`. Para o Docker, só é necessário reconstruir a imagem.

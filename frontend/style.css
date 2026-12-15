@@ -1,16 +1,16 @@
 :root{color-scheme:dark;font-family:system-ui,sans-serif;background:#121d18;color:#f4f4df;--border:#3e5b4e}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at top,#294035,#121d18 65%);min-height:100svh}
-main{width:min(100% - 2rem,82rem);margin:auto;padding:1.8rem 0 1.2rem}
+main{width:min(100% - 2rem,91rem);margin:auto;padding:1rem 0 1rem}
 header{display:flex;align-items:end;justify-content:space-between;gap:.8rem;margin-bottom:1.1rem}
-h1{margin:.16rem 0 0;font-size:clamp(2rem,6vw,4rem);line-height:.92;letter-spacing:-.075em}
+h1{margin:.16rem 0 0;font-size:clamp(1.8rem,4vw,2.9rem);line-height:.92;letter-spacing:-.075em}
 #connection{font-size:.88rem;margin:0;padding:.45rem .7rem;border:1px solid var(--border);border-radius:.35rem;color:#d0e4d3;text-align:right}
 .scoreboard{display:flex;justify-content:center;align-items:center;gap:clamp(.6rem,3vw,1.5rem);padding:.65rem;background:#101b16;border:1px solid var(--border);border-bottom:0;border-radius:.6rem .6rem 0 0}
 .team{display:flex;align-items:center;gap:.7rem;font-weight:750;font-size:.85rem}
 .team strong{font-size:1.65rem;line-height:1;font-variant-numeric:tabular-nums}
 .team.red{color:#ffa38d}.team.blue{color:#a6dcff}.versus{color:#9ebcac}
 .stage{position:relative;border:1px solid var(--border);background:#182920;border-radius:0 0 .6rem .6rem;overflow:hidden}
-canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:manipulation;cursor:crosshair}
+canvas{display:block;width:1456px;height:auto;image-rendering:pixelated;touch-action:manipulation;cursor:crosshair}
 canvas:focus-visible{outline:3px solid #fce49a;outline-offset:-4px}
 .notice{position:absolute;inset:auto .5rem .65rem;margin:auto;width:max-content;max-width:calc(100% - 1rem);padding:.43rem .85rem;color:#f4f4df;background:#17231df2;border:1px solid #809985;border-radius:.35rem;pointer-events:none;text-align:center;font-size:.86rem}
 [hidden]{display:none!important}
@@ -22,8 +22,8 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(max-width:480px){main{width:calc(100% - 1rem);padding:1rem 0}.notice{bottom:.35rem}#connection{font-size:.75rem}}
 
 .field-view{overflow:auto;max-height:76svh;overscroll-behavior:contain}
-.field-view canvas{min-width:max(100%, 1335px)}
+.field-view canvas{width:1456px;max-width:none;margin-inline:auto}
 .field-view.full{max-height:none}
-.field-view.full canvas{min-width:0}
+.field-view.full canvas{width:100%;max-width:1456px}
 #controls label{display:inline-flex;align-items:center;gap:.5rem;margin-top:.75rem}
 #zoom{font:inherit;padding:.25rem}

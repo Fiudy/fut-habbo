@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { pathToFileURL } from 'node:url';
 import { WebSocket, WebSocketServer } from 'ws';
@@ -12,6 +12,16 @@ export function createGameServer({ serveStatic = false } = {}) {
   if (serveStatic) for (const [route,name,type] of [
     ['/','index.html','text/html'], ['/style.css','style.css','text/css'], ...['main.js','floor.js','avatar.js','motion.js','pitch.js','equipment.js'].map(name=>['/'+name,name,'text/javascript'])
   ]) files.set(route,{ data:readFileSync(new URL('../frontend/'+name,import.meta.url)),type });
+  if(serveStatic){
+    const dir=new URL('../frontend/assets/generated/',import.meta.url);
+    try {
+      for(const name of readdirSync(dir)){
+        if(!/^[a-z0-9_-]+\.(png|json)$/.test(name))continue;
+        files.set('/assets/generated/'+name,{data:readFileSync(new URL(name,dir)),
+          type:name.endsWith('.png')?'image/png':'application/json'});
+      }
+    } catch(error) { if(error.code!=='ENOENT')throw error; }
+  }
   const server=createServer((req,res)=>{
     const pathname=req.url?.split('?')[0];
     if(req.method==='GET'&&pathname==='/health') {
@@ -20,7 +30,7 @@ export function createGameServer({ serveStatic = false } = {}) {
     }
     const file=files.get(pathname);
     if(req.method==='GET'&&file) {
-      res.writeHead(200,{'Content-Type':file.type+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
+      res.writeHead(200,{'Content-Type':file.type==='image/png'?file.type:file.type+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
       res.end(file.data);return;
     }
     res.writeHead(404);res.end();

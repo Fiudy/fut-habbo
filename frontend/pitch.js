@@ -30,7 +30,8 @@ export async function loadPitch(url, project, canvas) {
     const key=piece(i,j);
     if(cache.has(key)) continue;
     const image=new Image();
-    image.src=sources[key];
+    if(!sources[key]) throw new Error('Peça de piso ausente: '+key);
+    image.src=new URL(sources[key],response.url).href;
     await image.decode();
     cache.set(key,image);
   }
@@ -38,9 +39,8 @@ export async function loadPitch(url, project, canvas) {
   floor.width=canvas.width;
   floor.height=canvas.height;
   const ctx=floor.getContext('2d');
-  // Downsample the large grass pattern once at field resolution to avoid moire.
-  ctx.imageSmoothingEnabled=true;
-  ctx.imageSmoothingQuality='high';
+  // The 192×96 patch is drawn once at native size, not prefiltered.
+  ctx.imageSmoothingEnabled=false;
   let x=-.5;
   for(const [i,width] of widths.entries()){
     let y=-.5;
@@ -57,7 +57,7 @@ export async function loadPitch(url, project, canvas) {
       });
       ctx.closePath();
       ctx.clip();
-      ctx.drawImage(cache.get(piece(i,j)),cx-3*hw,cy-3*hh,6*hw,6*hh);
+      ctx.drawImage(cache.get(piece(i,j)),cx-3*hw,cy-3*hh);
       ctx.restore();
       y+=height;
     }

@@ -1,4 +1,4 @@
-import {loadEquipment,paintFootball,goalLayers} from './equipment.js';
+import {loadEquipment,paintFootball,goalLayers,paintSideline} from './equipment.js';
 import {loadPitch} from './pitch.js';
 import {currentPos} from './motion.js';
 import {createFloor} from './floor.js';
@@ -14,13 +14,14 @@ zoom.addEventListener('change',()=>{
   view.classList.toggle('full',zoom.value==='full');
   centerView();
 });
-centerView();
-const ctx=canvas.getContext('2d');
+requestAnimationFrame(centerView);
+let ctx=canvas.getContext('2d');
+ctx.imageSmoothingEnabled=false;
 const status=document.querySelector('#connection');
 const notice=document.querySelector('#notice');
 const retry=document.querySelector('#rejoin');
 const red=document.querySelector('#red-score'),blue=document.querySelector('#blue-score');
-const {project,cell,tile}=createFloor(26,210,14);
+const {project,cell,tile}=createFloor(144,538,32);
 let equipment;
 if(canvas.dataset.equipment) loadEquipment(canvas.dataset.equipment).then(value=>{equipment=value}).catch(console.error);
 let pitch;
@@ -29,6 +30,7 @@ let atlas;
 if (canvas.dataset.atlas) loadAvatar(canvas.dataset.atlas).then(value=>{atlas=value;}).catch(console.error);
 let footballAtlas;
 if (canvas.dataset.avatar) loadFootballAtlas(canvas.dataset.avatar).then(value=>{footballAtlas=value;}).catch(console.error);
+let backdrop;
 let socket,ownId,state,receivedAt=0,hover,pin,full=false,retryTimer=0;
 const onField=(x,y)=>x>=0&&y>=0&&x<(state?.width??23)&&y<(state?.height??17);
 const same=(p,x,y)=>p?.x===x&&p?.y===y;
@@ -109,15 +111,47 @@ function line(points,color){
 }
 function box(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h);}
 function projectedRect(x1,y1,x2,y2){return [[x1,y1],[x2,y1],[x2,y2],[x1,y2]].map(([x,y])=>project(x,y));}
+function wall(points,height,colors){
+  const [a,b]=points;
+  const up=([x,y])=>[x,y-height];
+  poly([a,b,up(b),up(a)],colors[0],colors[1]);
+  line([up(a),up(b)],colors[2]);
+}
+function room(w,h){
+  const walk=projectedRect(-.5,-3.5,w-.5,-.5);
+  poly(walk,'#384d33','#4b6946');
+  wall([project(-.5,-3.5),project(w-.5,-3.5)],73,['#a9ae9d','#787e70','#e3e5d4']);
+  wall([project(w-.5,-3.5),project(w-.5,h-.5)],73,['#cbd0be','#939b88','#edf0df']);
+  for(let i=1.5;i<w-1;i+=3){
+    line([project(i,-3.5),[project(i,-3.5)[0],project(i,-3.5)[1]-72]],'#909686');
+  }
+}
 function field(w,h,goal) {
-  ctx.fillStyle='#080a07';ctx.fillRect(0,0,canvas.width,canvas.height);
-  const slab=projectedRect(-.5,-.5,w-.5,h-.5);
-  poly(slab.map(([x,y])=>[x,y+9]),'#0c1812');
-  poly(slab,'#326344','#63856a');
-  if(pitch && w===23 && h===17){
-    ctx.drawImage(pitch,0,0);
-    for(let x=0;x<w;x++)for(let y=0;y<h;y++)poly(tile(x,y),null,'#294d2490');
-  } else drawTrainingFloor(w,h,goal,slab);
+  const key=[w,h,goal.join(','),!!pitch,!!equipment].join('/');
+  if(backdrop?.key!==key){
+    const surface=document.createElement('canvas');
+    surface.width=canvas.width;surface.height=canvas.height;
+    const screen=ctx;
+    ctx=surface.getContext('2d');
+    ctx.imageSmoothingEnabled=false;
+    ctx.fillStyle='#151d16';ctx.fillRect(0,0,canvas.width,canvas.height);
+    room(w,h);
+    const slab=projectedRect(-.5,-.5,w-.5,h-.5);
+    poly(slab.map(([x,y])=>[x,y+8]),'#0c1610');
+    poly(slab,'#326344','#63856a');
+    if(pitch && w===23 && h===17){
+      ctx.drawImage(pitch,0,0);
+      for(let x=-.5;x<=w-.5;x++)line([project(x,-.5),project(x,h-.5)],'#25381978');
+      for(let y=-.5;y<=h-.5;y++)line([project(-.5,y),project(w-.5,y)],'#25381978');
+    } else drawTrainingFloor(w,h,goal,slab);
+    if(equipment)for(let x=0;x<w;x++){
+      if(x===10||x===11||x===12)continue;
+      paintSideline(ctx,equipment.fball_fnc1,...project(x,-1));
+    }
+    ctx=screen;
+    backdrop={key,surface};
+  }
+  ctx.drawImage(backdrop.surface,0,0);
   if(pin&&onField(pin.x,pin.y))poly(tile(pin.x,pin.y),'#fffbc638','#ffe2a1');
   if(hover&&onField(hover.x,hover.y))poly(tile(hover.x,hover.y),'#fff8dd33','#fff8dd');
 }
@@ -181,8 +215,9 @@ function drawNet(edge,goal,direction){
 function drawPlayer(p,at){
   const pos=currentPos(p,at),[px,py]=project(...pos),x=Math.round(px),y=Math.round(py);
   if(footballAtlas){
-    ctx.beginPath();ctx.ellipse(x,y,8,3,0,0,Math.PI*2);ctx.fillStyle='#10211672';ctx.fill();
-    paintFootballAvatar(ctx,footballAtlas,direction(p.dx,p.dy),at-(p.walkAt??0),x,y,Boolean(p.move));
+    ctx.beginPath();ctx.ellipse(x,y,15,5,0,0,Math.PI*2);ctx.fillStyle='#10211672';ctx.fill();
+    paintFootballAvatar(ctx,footballAtlas,p.side,direction(p.dx,p.dy),at-(p.walkAt??0),x,y,Boolean(p.move));
+    if(p.id===ownId) poly([[x-4,y-93],[x+4,y-93],[x,y-88]],'#f9e5a3');
     return;
   }
   if(atlas){
